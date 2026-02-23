@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
@@ -20,6 +21,11 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
+        Log::info('auth.register.view_opened', [
+            'ip' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+
         return view('auth.register');
     }
 
@@ -40,6 +46,12 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+        ]);
+
+        Log::info('auth.register.success', [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'ip' => $request->ip(),
         ]);
 
         event(new Registered($user));
